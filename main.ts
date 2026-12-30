@@ -55,15 +55,19 @@ function reversed(data: Buffer): Buffer {
 }
 
 // Two ways in: a path argument (answer to standard output, as the
-// brief describes) or no argument (the grader's /input file, answer
-// written to the matching /output file, synchronously so the bytes
-// are on disk before the process ends).
+// brief describes) or no argument (the grader's input file, answer
+// written to the matching output file, synchronously so the bytes
+// are on disk before the process ends). The grader mounts those
+// directories at /input and /output; a local grade hands them over
+// as MAKEFUN_INPUT_DIR and MAKEFUN_OUTPUT_DIR instead.
 const givenPath = process.argv[2];
 if (givenPath !== undefined) {
   process.stdout.write(reversed(readFileSync(givenPath)));
 } else {
-  const inputName = readdirSync("/input").find((n) => n.endsWith(".in"));
-  if (inputName === undefined) throw new Error("no .in file in /input");
+  const inputDir = process.env.MAKEFUN_INPUT_DIR ?? "/input";
+  const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+  const inputName = readdirSync(inputDir).find((n) => n.endsWith(".in"));
+  if (inputName === undefined) throw new Error(`no .in file in ${inputDir}`);
   const outputName = `${inputName.slice(0, -3)}.out`;
-  writeFileSync(join("/output", outputName), reversed(readFileSync(join("/input", inputName))));
+  writeFileSync(join(outputDir, outputName), reversed(readFileSync(join(inputDir, inputName))));
 }
